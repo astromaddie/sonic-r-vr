@@ -24,7 +24,7 @@ resolutionOverride, keyed by steam.app.<app id>): without them a new entry is
 offered 72 Hz whatever the app asks for (found 2026-10-16). Set live with
 SteamVR's vrcmd, or in its settings file when SteamVR is not running. When the
 entry is there already as it should be, Steam is not stopped at all.
-Backups go beside each file as *.stargate-backup.
+Backups go beside each file as *.sonicr-installer-backup.
 
 (Copied from FrameZDoom's installer, which took it from frame-visualiser; on
 the Frame it is run with python3 from the install folder.)
@@ -91,7 +91,7 @@ def load_shortcuts(path):
 
 def save_shortcuts(path, items):
     if os.path.exists(path):
-        shutil.copyfile(path, path + ".stargate-backup")
+        shutil.copyfile(path, path + ".sonicr-installer-backup")
     data = vdf_write(items) + b"\x08"
     tmp = path + ".tmp"
     open(tmp, "wb").write(data)
@@ -140,7 +140,7 @@ def without_mapping(text, appid):
 def set_compat(appid, tool):
     path = os.path.join(STEAM, "config/config.vdf")
     text = open(path).read()
-    shutil.copyfile(path, path + ".stargate-backup")
+    shutil.copyfile(path, path + ".sonicr-installer-backup")
     text = without_mapping(text, appid)   # (replace a mapping already there for this id)
     m = re.search(r'(\n(\t*)"CompatToolMapping"\n\t*\{\n)', text)
     if not m:
@@ -158,7 +158,7 @@ def remove_compat(appid):
     text = open(path).read()
     new = without_mapping(text, appid)
     if new != text:
-        shutil.copyfile(path, path + ".stargate-backup")
+        shutil.copyfile(path, path + ".sonicr-installer-backup")
         open(path + ".tmp", "w").write(new)
         os.replace(path + ".tmp", path)
 
@@ -206,6 +206,28 @@ def set_steamvr(appid, refresh, eye):
         json.dump(settings, open(path + ".tmp", "w"), indent=3)
         os.replace(path + ".tmp", path)
     print("SteamVR: %s at %s Hz, %s pixels an eye" % (key, refresh, eye))
+
+
+def clean_steamvr(appid):
+    """Takes back what add wrote for this app id: its steam.app.<id> block in SteamVR's
+    settings (only that key; the file is backed up first) and its saved OpenXR bindings."""
+    import json
+    key = "steam.app.%d" % appid
+    cfgdir = os.path.expanduser("~/.config/openvr/config")
+    path = os.path.join(cfgdir, "steamvr.vrsettings")
+    if os.path.exists(path):
+        try:
+            settings = json.load(open(path))
+        except ValueError:
+            settings = None
+        if isinstance(settings, dict) and key in settings:
+            shutil.copyfile(path, path + ".sonicr-installer-backup")
+            del settings[key]
+            json.dump(settings, open(path + ".tmp", "w"), indent=3)
+            os.replace(path + ".tmp", path)
+            print("SteamVR: %s settings removed" % key)
+    for f in glob.glob(os.path.join(cfgdir, "openxr", "%s_*_binding.json" % key)):
+        os.remove(f)
 
 
 def steam_running():
@@ -341,6 +363,7 @@ def main(argv):
                         remove_compat(old)
                         for f in glob.glob(os.path.join(cfg, "grid", "%d*" % old)):
                             os.remove(f)
+                        clean_steamvr(old)
                     print("%s: %s removed" % (cfg.split("/")[-2], name))
     finally:
         if not keep:

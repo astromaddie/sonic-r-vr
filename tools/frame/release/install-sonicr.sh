@@ -67,7 +67,7 @@ if [[ -n "$frame" ]]; then
         esac
     done
     say "Copying the installer to $frame ..."
-    ssh "$frame" "mkdir -p $tmp"
+    ssh -n "$frame" "mkdir -p $tmp"
     scp -q -r "$here"/. "$frame:$tmp/"
     if [[ -n "$zip" ]]; then
         [[ -f "$zip" ]] || die "no ZIP at $zip"
@@ -79,7 +79,7 @@ if [[ -n "$frame" ]]; then
     for a in "${remote_args[@]}"; do q+=" $(printf '%q' "$a")"; done
     status=0
     ssh -t "$frame" "bash $tmp/install-sonicr.sh$q" || status=$?
-    ssh "$frame" "rm -rf $tmp"
+    ssh -n "$frame" "rm -rf $tmp"
     exit $status
 fi
 
@@ -95,6 +95,7 @@ if ((uninstall)); then
         python3 "$here/steam/steam_shortcut.py" remove "$title"
     fi
     rm -rf "$install_dir"
+    rmdir "$drop_dir" 2>/dev/null || true   # only goes if it's empty
     say "$title is gone. Your game data, saves and settings are still in $data_dir."
     exit 0
 fi
@@ -120,7 +121,7 @@ rm -rf "$install_dir.old"
 [[ -e "$install_dir" ]] && mv "$install_dir" "$install_dir.old"
 mv "$new" "$install_dir"
 rm -rf "$install_dir.old"
-mkdir -p "$data_dir" "$drop_dir"
+mkdir -p "$data_dir"
 
 # ---- your Sonic R data -------------------------------------------------------
 have_data() { [[ -f "$data_dir/GENERAL/SONICR.BIT" ]]; }
@@ -136,6 +137,7 @@ if [[ -n "$zip" ]]; then
 elif have_data; then
     say "Found your Sonic R files in $data_dir."
 else
+    mkdir -p "$drop_dir"
     shopt -s nullglob nocaseglob
     for candidate in "$drop_dir"/*.zip "$HOME"/Downloads/*sonic*r*.zip; do
         if import_zip "$candidate"; then break; fi
