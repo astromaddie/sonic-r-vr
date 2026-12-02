@@ -1,16 +1,27 @@
 # Sonic R
 
-This branch adds native Steam Frame development to
-[jnmartin84/sonic-r](https://github.com/jnmartin84/sonic-r). Start with the
-[Frame build and package guide](tools/frame/README.md). The build supports
-the flat ARM64 game (`SONICR_VR=0`) and an opt-in OpenXR stereo renderer
-(`SONICR_VR=1`) with an interpolated third-person chase camera and immediate
-head tracking, Frame controllers and a stereo HUD/menu panel. A standalone
-OpenXR/GLX probe is included for runtime diagnostics. The package build still
-requires a pinned local Docker image; the guide spells out that fresh-build
-limitation and the separate Linux source-build route.
-The [VR architecture](docs/VR_ARCHITECTURE.md) records the renderer, timing,
-camera design, and remaining integration gates.
+## Steam Frame
+
+This is my fork of [jnmartin84/sonic-r](https://github.com/jnmartin84/sonic-r), the decompiled
+and rebuilt Sonic R engine. On the Frame it's a native Linux ARM64 build using OpenXR, with no
+streaming PC or x86 translation. It's a third-person game in stereo: each eye gets its own render
+of the scene, with a chase camera, head tracking, the Frame's controllers and a stereo HUD and menu
+panel. `SONICR_VR=0` builds the flat game instead.
+
+You need your own copy of Sonic R (the 1998 PC release). The importer in the package turns your
+game ZIP into the data folder. No game data is included.
+
+The Frame build runs in Docker and needs a local ARM64 image called `mariokart64recomp-frame:latest`
+that isn't published anywhere. So a fresh clone can't make the package yet. You can still build
+the game directly on ARM64 Linux with `make`. The
+[Frame build guide](tools/frame/README.md) has the details, the install steps and the controls.
+The [VR architecture](docs/VR_ARCHITECTURE.md) covers the renderer and camera. It's a personal
+project, so I'm not promising support or releases.
+
+The license is upstream's: you can build and change the code, but you can't sell it in any form.
+See [LICENSE](LICENSE). The rest of this page is the upstream README.
+
+---
 
 Here you will find a reimplementation of *Sonic R* (the 1998 Sega PC release),
 decompiled from the original executable and rebuilt as modern, portable C.
