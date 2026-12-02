@@ -5,10 +5,16 @@ set -euo pipefail
 
 root="$(cd "$(dirname "$0")" && pwd)"
 data_home="${XDG_DATA_HOME:-$HOME/.local/share}"
-data_dir="${SONICR_DATA_DIR:-$data_home/sonic-r-vr/data}"
+data_dir="${SONICR_DATA_DIR:-}"
+# install-sonicr.sh --data DIR leaves the chosen folder in this file
+if [[ -z "$data_dir" && -f "$root/data-dir" ]]; then
+	data_dir="$(head -n 1 "$root/data-dir")"
+fi
+data_dir="${data_dir:-$data_home/sonic-r-vr/data}"
 if [[ ! -f "$data_dir/GENERAL/SONICR.BIT" ]]; then
 	echo "Sonic R data is missing at: $data_dir" >&2
-	echo "Import an owned PC ZIP with: $root/import_sonicr_data.py /path/to/SonicR.zip" >&2
+	echo "Import your own PC Sonic R ZIP with: $root/import_sonicr_data.py /path/to/SonicR.zip" >&2
+	echo "(or put the ZIP in ~/Documents/SonicR and run install-sonicr.sh again)" >&2
 	exit 1
 fi
 
