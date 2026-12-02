@@ -11,12 +11,30 @@ panel. `SONICR_VR=0` builds the flat game instead.
 You need your own copy of Sonic R (the 1998 PC release). The importer in the package turns your
 game ZIP into the data folder. No game data is included.
 
+### Install
+
+Download the install ZIP from the [latest release](https://github.com/astromaddie/sonic-r-vr/releases/latest).
+You need your own copy of the 1998 PC release of Sonic R. Unzip it and run this on the Frame, in a
+terminal or over SSH:
+
+```sh
+./install-sonicr.sh
+```
+
+From a computer that can SSH to the Frame, use `./install-sonicr.sh --frame steamos@frame.local`
+instead. It adds Sonic R VR to your library at 120 Hz, and Steam restarts once while it does that.
+For your game files, zip your PC install folder so the ZIP's top folder is called SONICR, put it in
+`~/Documents/SonicR` on the Frame and run the installer again (or pass `--zip /path/to/SonicR.zip`).
+The release notes have the details.
+
+### Building it yourself
+
 The Frame build runs in Docker and needs a local ARM64 image called `mariokart64recomp-frame:latest`
 that isn't published anywhere. So a fresh clone can't make the package yet. You can still build
 the game directly on ARM64 Linux with `make`. The
-[Frame build guide](tools/frame/README.md) has the details, the install steps and the controls.
+[Frame build guide](tools/frame/README.md) has the details and the controls.
 The [VR architecture](docs/VR_ARCHITECTURE.md) covers the renderer and camera. It's a personal
-project, so I'm not promising support or releases.
+project, so I'm not promising support.
 
 The license is upstream's: you can build and change the code, but you can't sell it in any form.
 See [LICENSE](LICENSE). The rest of this page is the upstream README.
